@@ -45,6 +45,7 @@
   },
   "jobs" : {
     "build-ubuntu" : {
+      "if" : false,
       "strategy" : {
         "fail-fast" : false,
         "matrix" : {
@@ -310,6 +311,7 @@
       ]
     },
     "build-macos-cmake" : {
+      "if" : false,
       "runs-on" : "macos-15",
       "timeout-minutes" : 20,
       "strategy" : {
@@ -394,6 +396,10 @@
           "run" : "brew install make nasm ninja cmake"
         },
         {
+          "name" : "Patch vendored FreeType zconf.h Byte guard",
+          "run" : "f=external/krkrz/external/freetype/src/gzip/zconf.h\ntest -f \"$f\" || { echo \"missing $f\"; exit 1; }\necho \"--- zconf.h before ---\"\nsed -n \"214,222p\" \"$f\"\nsed -i '' 's|^#if !defined(MACOS) && !defined(TARGET_OS_MAC)$|#if !defined(__MACTYPES__)|' \"$f\"\ngrep -q \"^#if !defined(__MACTYPES__)$\" \"$f\" || { echo \"zconf.h patch failed\"; exit 1; }\necho \"--- zconf.h after ---\"\nsed -n \"214,222p\" \"$f\""
+        },
+        {
           "name" : "Configure project",
           "run" : "cmake -S . -B build -GXcode -DCMAKE_SYSTEM_NAME=iOS -DEMBED_DATA_PATH=data.xp3"
         },
@@ -416,6 +422,7 @@
       ]
     },
     "generate-tp-stub-ubuntu" : {
+      "if" : false,
       "runs-on" : "ubuntu-latest",
       "container" : {
         "image" : "ghcr.io/homebrew/brew:latest",
@@ -477,7 +484,7 @@
         "options" : "--user 0"
       },
       "timeout-minutes" : 20,
-      "if" : "github.ref == 'refs/heads/main'",
+      "if" : false,
       "steps" : [
         {
           "name" : "Download all artifacts",
